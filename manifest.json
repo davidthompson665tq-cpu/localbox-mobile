@@ -1,0 +1,25 @@
+{
+  "name": "LocalBox 手机离线工具箱",
+  "short_name": "LocalBox",
+  "description": "100% 手机本地离线运行：图片压缩水印、PDF合并拆分、Excel合并拆分、文件去重改名、离线OCR字幕与视频压缩",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6fb",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

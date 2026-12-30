@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="LocalBox" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <title>LocalBox 手机离线工具箱</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-row">
+      <div class="brand">
+        <div class="brand-logo">LB</div>
+        <div>
+          <div class="brand-name">LocalBox Mobile</div>
+          <div class="brand-tag" id="offline-status">● 手机本地离线运行</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn" id="btn-install" style="display:none;">+ 安装到桌面</button>
+        <button class="pill-btn" id="btn-theme">🌙</button>
+      </div>
+    </div>
+
+    <nav class="tab-strip" id="module-tabs">
+      <button class="tab-btn active" data-mod="image">🖼️ 图片</button>
+      <button class="tab-btn" data-mod="pdf">📄 PDF</button>
+      <button class="tab-btn" data-mod="excel">📊 Excel</button>
+      <button class="tab-btn" data-mod="file">🗂️ 去重/改名</button>
+      <button class="tab-btn" data-mod="ocr">🔍 OCR/字幕</button>
+      <button class="tab-btn" data-mod="video">🎬 视频</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ================= 1. 图片批处理 ================= -->
+    <section class="module active" id="mod-image">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">选择图片 <span class="badge" id="img-count">0</span></div>
+          <button class="btn btn-sm btn-danger" id="img-clear">清空</button>
+        </div>
+        <label class="picker-box">
+          <input type="file" id="img-input" accept="image/*" multiple />
+          <div class="picker-icon">🖼️</div>
+          <div class="picker-title">点击从相册/文件选择多张图片</div>
+          <div class="picker-sub">全程在手机本地处理，不上传服务器</div>
+        </label>
+        <div class="file-list empty" id="img-list">暂未选择图片</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">压缩 · 尺寸 · 水印</div></div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="label">输出格式</label>
+            <select class="input" id="img-fmt">
+              <option value="image/jpeg">JPG（体积小）</option>
+              <option value="image/webp">WebP（高压缩）</option>
+              <option value="image/png">PNG（无损）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label">画质 <span class="val-pill" id="img-q-val">82%</span></label>
+            <input type="range" id="img-q" min="15" max="100" value="82" />
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="grid-2">
+          <div class="field">
+            <label class="label">改尺寸方式</label>
+            <select class="input" id="img-resize">
+              <option value="none">保持原尺寸</option>
+              <option value="max_edge">限制最长边</option>
+              <option value="width">指定宽度</option>
+              <option value="percent">按百分比缩放</option>
+            </select>
+          </div>
+          <div class="field" id="img-size-val-wrap" style="display:none;">
+            <label class="label" id="img-size-label">像素值 (px)</label>
+            <input type="number" class="input" id="img-size-val" value="1600" min="10" />
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <label class="check-row" style="font-weight:700;">
+          <input type="checkbox" id="img-wm-on" /> 添加批量水印
+        </label>
+        <div id="img-wm-box" style="display:none;margin-top:8px;">
+          <div class="field">
+            <label class="label">水印文字</label>
+            <input type="text" class="input" id="img-wm-text" value="仅供个人查阅 · LocalBox" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="label">水印位置</label>
+              <select class="input" id="img-wm-pos">
+                <option value="br">右下角</option>
+                <option value="bl">左下角</option>
+                <option value="center">居中</option>
+                <option value="tile">全图斜向平铺</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label">透明度 <span class="val-pill" id="img-wm-op-val">45%</span></label>
+              <input type="range" id="img-wm-op" min="10" max="100" value="45" />
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" id="img-run">开始批量处理图片</button>
+        </div>
+        <div class="progress-box" id="img-prog">
+          <div class="prog-head"><span id="img-prog-msg">处理中...</span><span id="img-prog-pct">0%</span></div>
+          <div class="prog-track"><div class="prog-bar" id="img-prog-bar"></div></div>
+        </div>
+        <div class="result-banner" id="img-result"></div>
+      </div>
+    </section>
+
+    <!-- ================= 2. PDF 工具箱 ================= -->
+    <section class="module" id="mod-pdf">
+      <div class="seg-control" data-seg="pdf">
+        <button class="seg-btn active" data-target="pdf-merge">PDF 合并</button>
+        <button class="seg-btn" data-target="pdf-split">PDF 拆分</button>
+        <button class="seg-btn" data-target="pdf-img2pdf">图片转 PDF</button>
+      </div>
+
+      <!-- PDF Merge -->
+      <div class="subview active" id="sub-pdf-merge">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">待合并 PDF <span class="badge" id="pm-count">0</span></div>
+            <button class="btn btn-sm btn-danger" id="pm-clear">清空</button>
+          </div>
+          <label class="picker-box">
+            <input type="file" id="pm-input" accept="application/pdf,.pdf" multiple />
+            <div class="picker-icon">📑</div>
+            <div class="picker-title">选择多个 PDF 文件</div>
+            <div class="picker-sub">可通过列表上下箭头调整合并顺序</div>
+          </label>
+          <div class="file-list empty" id="pm-list">暂未选择 PDF</div>
+          <div class="field" style="margin-top:12px;">
+            <label class="label">输出文件名</label>
+            <input type="text" class="input" id="pm-name" value="合并结果.pdf" />
+          </div>
+          <button class="btn btn-primary" id="pm-run">合并并下载 PDF</button>
+          <div class="result-banner" id="pm-result"></div>
+        </div>
+      </div>
+
+      <!-- PDF Split -->
+      <div class="subview" id="sub-pdf-split">
+        <div class="card">
+          <div class="card-head"><div class="card-title">PDF 拆分 / 提取页面</div></div>
+          <label class="picker-box">
+            <input type="file" id="ps-input" accept="application/pdf,.pdf" />
+            <div class="picker-icon">✂️</div>
+            <div class="picker-title" id="ps-file-label">点击选择一个 PDF 文件</div>
+            <div class="picker-sub" id="ps-file-meta">支持逐页拆分、按段拆分、提取指定页</div>
+          </label>
+          <div class="field">
+            <label class="label">拆分方式</label>
+            <select class="input" id="ps-mode">
+              <option value="extract">提取指定页合并为新 PDF</option>
+              <option value="ranges">按页码段拆分为多个 PDF (ZIP)</option>
+              <option value="chunk">每隔 N 页拆分为一份 (ZIP)</option>
+              <option value="per_page">每一页拆为单独 PDF (ZIP)</option>
+            </select>
+          </div>
+          <div class="field" id="ps-ranges-wrap">
+            <label class="label">页码范围（例：1-3, 5, 7-9）</label>
+            <input type="text" class="input" id="ps-ranges" placeholder="1-3, 5" />
+          </div>
+          <div class="field" id="ps-chunk-wrap" style="display:none;">
+            <label class="label">每份页数 (N)</label>
+            <input type="number" class="input" id="ps-chunk" value="3" min="1" />
+          </div>
+          <button class="btn btn-primary" id="ps-run">开始拆分 PDF</button>
+          <div class="result-banner" id="ps-result"></div>
+        </div>
+      </div>
+
+      <!-- Images to PDF -->
+      <div class="subview" id="sub-pdf-img2pdf">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">图片合成 PDF <span class="badge" id="i2p-count">0</span></div>
+            <button class="btn btn-sm btn-danger" id="i2p-clear">清空</button>
+          </div>
+          <label class="picker-box">
+            <input type="file" id="i2p-input" accept="image/*" multiple />
+            <div class="picker-icon">📷</div>
+            <div class="picker-title">选择多张照片/截图合成为 PDF</div>
+            <div class="picker-sub">自动适配 A4 或图片原始比例</div>
+          </label>
+          <div class="file-list empty" id="i2p-list">暂未选择图片</div>
+          <div class="field" style="margin-top:12px;">
+            <label class="label">页面尺寸</label>
+            <select class="input" id="i2p-page">
+              <option value="a4">统一 A4 竖版（留白居中，适合打印）</option>
+              <option value="fit">按图片原始宽高自适应</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="i2p-run">生成并下载 PDF</button>
+          <div class="result-banner" id="i2p-result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. Excel 合并拆分 ================= -->
+    <section class="module" id="mod-excel">
+      <div class="seg-control" data-seg="excel">
+        <button class="seg-btn active" data-target="xls-merge">Excel 批量合并</button>
+        <button class="seg-btn" data-target="xls-split">Excel 智能拆分</button>
+      </div>
+
+      <div class="subview active" id="sub-xls-merge">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">待合并表格 <span class="badge" id="xm-count">0</span></div>
+            <button class="btn btn-sm btn-danger" id="xm-clear">清空</button>
+          </div>
+          <label class="picker-box">
+            <input type="file" id="xm-input" accept=".xlsx,.xls,.csv" multiple />
+            <div class="picker-icon">📊</div>
+            <div class="picker-title">选择多个 .xlsx / .xls / .csv 文件</div>
+            <div class="picker-sub">支持纵向合并去重或汇总为多 Sheet 工作簿</div>
+          </label>
+          <div class="file-list empty" id="xm-list">暂未选择表格</div>
+
+          <div class="field" style="margin-top:12px;">
+            <label class="label">合并模式</label>
+            <select class="input" id="xm-mode">
+              <option value="append">纵向追加行（合并到同一张表）</option>
+              <option value="sheets">多工作表汇总（每个文件一个 Sheet）</option>
+            </select>
+          </div>
+          <label class="check-row"><input type="checkbox" id="xm-src" checked /> 添加「_来源文件」列</label>
+          <label class="check-row"><input type="checkbox" id="xm-dedup" /> 合并后自动删除完全重复行</label>
+          <div style="margin-top:10px;">
+            <button class="btn btn-primary" id="xm-run">合并并下载 Excel</button>
+          </div>
+          <div class="result-banner" id="xm-result"></div>
+        </div>
+      </div>
+
+      <div class="subview" id="sub-xls-split">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Excel / CSV 智能拆分</div></div>
+          <label class="picker-box">
+            <input type="file" id="xs-input" accept=".xlsx,.xls,.csv" />
+            <div class="picker-icon">📂</div>
+            <div class="picker-title" id="xs-file-label">选择一个 Excel 或 CSV 文件</div>
+            <div class="picker-sub" id="xs-file-meta">支持按列分组、按固定行数、按工作表拆分</div>
+          </label>
+          <div class="field">
+            <label class="label">拆分方式</label>
+            <select class="input" id="xs-mode">
+              <option value="by_col">按指定列的值拆分为多个 Excel</option>
+              <option value="by_rows">按固定行数切分</option>
+              <option value="by_sheet">按工作表 (Sheet) 拆分为独立文件</option>
+            </select>
+          </div>
+          <div class="grid-2" id="xs-sheet-col-grid">
+            <div class="field">
+              <label class="label">工作表</label>
+              <select class="input" id="xs-sheet"></select>
+            </div>
+            <div class="field" id="xs-col-wrap">
+              <label class="label">依据列</label>
+              <select class="input" id="xs-col"></select>
+            </div>
+          </div>
+          <div class="field" id="xs-rows-wrap" style="display:none;margin-top:10px;">
+            <label class="label">每个文件行数</label>
+            <input type="number" class="input" id="xs-rows" value="500" min="1" />
+          </div>
+          <div style="margin-top:12px;">
+            <button class="btn btn-primary" id="xs-run">拆分并打包下载 (ZIP)</button>
+          </div>
+          <div class="result-banner" id="xs-result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. 文件去重 & 批量改名 ================= -->
+    <section class="module" id="mod-file">
+      <div class="seg-control" data-seg="file">
+        <button class="seg-btn active" data-target="file-dedup">SHA-256 查重</button>
+        <button class="seg-btn" data-target="file-rename">批量改名打包</button>
+      </div>
+
+      <div class="subview active" id="sub-file-dedup">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">本地文件精确查重 <span class="badge" id="dd-count">0</span></div>
+            <button class="btn btn-sm btn-danger" id="dd-clear">清空</button>
+          </div>
+          <div class="hint-note">手机浏览器受系统沙盒保护无法直接删除原文件，查重后可一键将「去重后的唯一文件」打包为干净的 ZIP 导出。</div>
+          <label class="picker-box">
+            <input type="file" id="dd-input" multiple />
+            <div class="picker-icon">🔍</div>
+            <div class="picker-title">选择一批照片或文件进行 SHA-256 查重</div>
+            <div class="picker-sub">精确比对文件内容，零误判</div>
+          </label>
+          <button class="btn btn-primary" id="dd-scan">开始查重分析</button>
+          <div id="dd-groups" style="margin-top:12px;"></div>
+          <div class="result-banner" id="dd-result"></div>
+        </div>
+      </div>
+
+      <div class="subview" id="sub-file-rename">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">批量改名并导出 <span class="badge" id="rn-count">0</span></div>
+            <button class="btn btn-sm btn-danger" id="rn-clear">清空</button>
+          </div>
+          <label class="picker-box">
+            <input type="file" id="rn-input" multiple />
+            <div class="picker-icon">✏️</div>
+            <div class="picker-title">选择要批量改名的文件</div>
+            <div class="picker-sub">支持查找替换、正则、前后缀、自动序号与日期戳</div>
+          </label>
+          <div class="grid-2">
+            <div class="field"><label class="label">查找文本</label><input class="input rn-rule" id="rn-find" placeholder="要替换的内容" /></div>
+            <div class="field"><label class="label">替换为</label><input class="input rn-rule" id="rn-rep" placeholder="新内容" /></div>
+            <div class="field"><label class="label">统一前缀</label><input class="input rn-rule" id="rn-pre" placeholder="例：2026_" /></div>
+            <div class="field"><label class="label">统一后缀</label><input class="input rn-rule" id="rn-suf" placeholder="例：_ok" /></div>
+            <div class="field">
+              <label class="label">自动序号</label>
+              <select class="input rn-rule" id="rn-num">
+                <option value="none">不加序号</option>
+                <option value="suffix">末尾追加 (_001)</option>
+                <option value="prefix">开头添加 (001_)</option>
+                <option value="replace">自定义名+序号</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label">自定义主名 / 起始号</label>
+              <div style="display:flex;gap:6px;">
+                <input class="input rn-rule" id="rn-base" value="文件" style="flex:1.4;" />
+                <input type="number" class="input rn-rule" id="rn-start" value="1" style="flex:0.8;" />
+              </div>
+            </div>
+          </div>
+          <label class="check-row"><input type="checkbox" class="rn-rule" id="rn-regex" /> 启用正则表达式查找</label>
+
+          <div class="preview-table-wrap" style="margin-top:8px;">
+            <table class="preview-table">
+              <thead><tr><th>原文件名</th><th>→ 新文件名预览</th></tr></thead>
+              <tbody id="rn-preview"><tr><td colspan="2" style="text-align:center;color:var(--text-muted);padding:16px;">请先选择文件</td></tr></tbody>
+            </table>
+          </div>
+          <button class="btn btn-primary" id="rn-run">打包下载改名后的文件 (ZIP)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. 离线 OCR 与字幕 ================= -->
+    <section class="module" id="mod-ocr">
+      <div class="seg-control" data-seg="ocr">
+        <button class="seg-btn active" data-target="ocr-img">图片离线 OCR</button>
+        <button class="seg-btn" data-target="ocr-sub">字幕转换 / 调轴</button>
+      </div>
+
+      <div class="subview active" id="sub-ocr-img">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">离线文字识别 <span class="badge ok">内置中英模型</span></div>
+          </div>
+          <label class="picker-box">
+            <input type="file" id="ocr-input" accept="image/*" multiple />
+            <div class="picker-icon">🔍</div>
+            <div class="picker-title" id="ocr-file-label">选择图片（支持拍照或相册多选）</div>
+            <div class="picker-sub">使用本地 WASM 引擎与内置中文字库，全程断网可用</div>
+          </label>
+          <div class="field">
+            <label class="label">识别语言</label>
+            <select class="input" id="ocr-lang">
+              <option value="chi_sim+eng">中文 + 英文混合（推荐）</option>
+              <option value="chi_sim">仅简体中文（更快）</option>
+              <option value="eng">仅英文 / 数字</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="ocr-run">开始离线 OCR 识别</button>
+          <div class="progress-box" id="ocr-prog">
+            <div class="prog-head"><span id="ocr-prog-msg">加载模型中...</span><span id="ocr-prog-pct">0%</span></div>
+            <div class="prog-track"><div class="prog-bar" id="ocr-prog-bar"></div></div>
+          </div>
+          <div style="margin-top:12px;">
+            <div class="card-head" style="margin-bottom:6px;">
+              <span class="label">识别结果</span>
+              <div class="actions-row">
+                <button class="btn btn-sm" id="ocr-copy">📋 复制</button>
+                <button class="btn btn-sm" id="ocr-save">💾 存为 TXT</button>
+              </div>
+            </div>
+            <textarea class="out-text" id="ocr-out" placeholder="识别结果会显示在这里..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="subview" id="sub-ocr-sub">
+        <div class="card">
+          <div class="card-head"><div class="card-title">SRT / VTT / ASS 字幕处理</div></div>
+          <label class="picker-box">
+            <input type="file" id="sub-input" accept=".srt,.vtt,.ass,.txt" />
+            <div class="picker-icon">💬</div>
+            <div class="picker-title" id="sub-file-label">选择字幕文件 (.srt / .vtt / .ass)</div>
+            <div class="picker-sub">支持格式互转、提取纯台词文本、整体时间轴偏移校正</div>
+          </label>
+          <div class="grid-2">
+            <div class="field">
+              <label class="label">导出格式</label>
+              <select class="input" id="sub-fmt">
+                <option value="srt">SRT 通用字幕 (.srt)</option>
+                <option value="vtt">WebVTT 字幕 (.vtt)</option>
+                <option value="txt">仅提取纯文字台词 (.txt)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label">时间轴平移 (秒，可负)</label>
+              <input type="number" step="0.1" class="input" id="sub-shift" value="0" />
+            </div>
+          </div>
+          <div class="actions-row" style="margin-top:10px;">
+            <button class="btn btn-primary" style="flex:1;" id="sub-run">转换并下载</button>
+            <button class="btn" style="width:auto;" id="sub-copy">复制结果</button>
+          </div>
+          <textarea class="out-text" id="sub-out" style="margin-top:10px;" placeholder="转换后的字幕内容预览..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 6. 视频压缩与抽帧 ================= -->
+    <section class="module" id="mod-video">
+      <div class="seg-control" data-seg="video">
+        <button class="seg-btn active" data-target="vid-comp">短视频轻量压缩</button>
+        <button class="seg-btn" data-target="vid-frames">视频抽帧截图</button>
+      </div>
+
+      <div class="subview active" id="sub-vid-comp">
+        <div class="card">
+          <div class="card-head"><div class="card-title">手机浏览器视频压缩</div></div>
+          <div class="hint-note">利用手机原生硬件解码与 Canvas/MediaRecorder 压缩体积（适合 1–3 分钟以内短视频；超长 4K 大视频建议使用桌面版 LocalBox）。</div>
+          <label class="picker-box">
+            <input type="file" id="vc-input" accept="video/*" />
+            <div class="picker-icon">🎬</div>
+            <div class="picker-title" id="vc-file-label">选择一个视频文件</div>
+            <div class="picker-sub" id="vc-file-meta">支持 MP4 / MOV / WebM</div>
+          </label>
+          <div class="grid-2">
+            <div class="field">
+              <label class="label">目标高度上限</label>
+              <select class="input" id="vc-res">
+                <option value="720">720p（高清均衡）</option>
+                <option value="480" selected>480p（体积更小）</option>
+                <option value="360">360p（极致轻量）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label">视频码率</label>
+              <select class="input" id="vc-bitrate">
+                <option value="2000000">2 Mbps（较清晰）</option>
+                <option value="1000000" selected>1 Mbps（推荐）</option>
+                <option value="600000">600 kbps（极小）</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="vc-run">开始本地压缩视频</button>
+          <div class="progress-box" id="vc-prog">
+            <div class="prog-head"><span id="vc-prog-msg">正在压缩...</span><span id="vc-prog-pct">0%</span></div>
+            <div class="prog-track"><div class="prog-bar" id="vc-prog-bar"></div></div>
+          </div>
+          <div class="result-banner" id="vc-result"></div>
+        </div>
+      </div>
+
+      <div class="subview" id="sub-vid-frames">
+        <div class="card">
+          <div class="card-head"><div class="card-title">视频等间隔高清抽帧截图</div></div>
+          <label class="picker-box">
+            <input type="file" id="vf-input" accept="video/*" />
+            <div class="picker-icon">🎞️</div>
+            <div class="picker-title" id="vf-file-label">选择要抽帧的视频</div>
+            <div class="picker-sub">自动按秒截取高清画面，打包 ZIP 下载</div>
+          </label>
+          <div class="grid-2">
+            <div class="field">
+              <label class="label">抽帧间隔 (秒)</label>
+              <input type="number" class="input" id="vf-interval" value="2" min="0.5" step="0.5" />
+            </div>
+            <div class="field">
+              <label class="label">最大截取张数</label>
+              <input type="number" class="input" id="vf-max" value="30" min="1" max="120" />
+            </div>
+          </div>
+          <button class="btn btn-primary" id="vf-run">开始抽帧并打包 ZIP</button>
+          <div class="progress-box" id="vf-prog">
+            <div class="prog-head"><span id="vf-prog-msg">抽帧中...</span><span id="vf-prog-pct">0%</span></div>
+            <div class="prog-track"><div class="prog-bar" id="vf-prog-bar"></div></div>
+          </div>
+          <div class="result-banner" id="vf-result"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Local Offline Libraries (Zero CDN required!) -->
+  <script src="./vendor/jszip.min.js"></script>
+  <script src="./vendor/pdf-lib.min.js"></script>
+  <script src="./vendor/xlsx.full.min.js"></script>
+  <script src="./vendor/tesseract.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
